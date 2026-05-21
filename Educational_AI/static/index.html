@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="auth-page" class="page active">
+        <div class="glass-panel auth-panel">
+            <h2 data-i18n="appTitle"><i class="fa-solid fa-graduation-cap"></i> AI Tutor Pro</h2>
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="switchAuthTab('login', event)" data-i18n="loginTab">تسجيل الدخول</button>
+                <button class="tab-btn" onclick="switchAuthTab('signup', event)" data-i18n="signupTab">حساب جديد</button>
+            </div>
+            
+            <form id="login-form" class="auth-form active" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <i class="fa-solid fa-id-card input-icon"></i>
+                    <input type="text" id="login-id" data-i18n-placeholder="loginIdPlaceholder" placeholder="الرقم الأكاديمي (9 أرقام)" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" id="login-pwd" data-i18n-placeholder="loginPwdPlaceholder" placeholder="كلمة المرور" required>
+                    <i class="fa-solid fa-eye toggle-pwd" onclick="togglePassword('login-pwd', this)"></i>
+                </div>
+                <button type="submit" class="primary-btn" data-i18n="loginBtn">دخول</button>
+                <div id="login-error" class="error-msg"></div>
+            </form>
+
+            <form id="signup-form" class="auth-form" onsubmit="handleSignup(event)">
+                <div class="input-group">
+                    <i class="fa-solid fa-user input-icon"></i>
+                    <input type="text" id="signup-name" data-i18n-placeholder="signupNamePlaceholder" placeholder="الاسم الكامل" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-id-card input-icon"></i>
+                    <input type="text" id="signup-id" data-i18n-placeholder="signupIdPlaceholder" placeholder="الرقم الأكاديمي (9 أرقام)" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" id="signup-pwd" data-i18n-placeholder="signupPwdPlaceholder" placeholder="كلمة المرور" required>
+                    <i class="fa-solid fa-eye toggle-pwd" onclick="togglePassword('signup-pwd', this)"></i>
+                </div>
+                <button type="submit" class="primary-btn" data-i18n="signupBtn">إنشاء حساب</button>
+                <div id="signup-error" class="error-msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-page" class="page">
+        <aside class="sidebar glass-panel">
+            <div class="user-info">
+                <h3 id="user-name">👤 اسم المستخدم</h3>
+                <span id="academic-id" class="caption">الرقم الأكاديمي</span>
+            </div>
+            <div class="lang-toggle">
+                <select id="lang-select" class="style-select" onchange="switchLanguage(this.value)">
+                    <option value="ar">🌐 العربية</option>
+                    <option value="en">🌐 English</option>
+                </select>
+            </div>
+            <hr>
+            <div class="stats-box">
+                <h4 id="user-level" class="level-badge">🌱 مبتدئ</h4>
+                <div class="score-display">
+                    <span data-i18n="scoreLabel">🎯 النقاط:</span>
+                    <span id="user-score" class="bold">0</span>
+                </div>
+                <div class="streak-display" id="user-streak" style="display: none;">
+                    <span id="streak-label-text" data-i18n="streakLabel">🔥 سلسلة إجابات: </span><span id="streak-count-val">0</span>
+                </div>
+            </div>
+            <hr>
+            <div class="menu-section">
+                <h4 data-i18n="masteredTopicsHeader">✅ مواضيع متقنة</h4>
+                <ul id="mastered-topics" class="topic-list">
+                    <li class="caption" id="no-topics-msg" data-i18n="noTopics">لم يتم إتقان أي موضوع بعد</li>
+                </ul>
+            </div>
+            <hr>
+            <div class="menu-section">
+                <h4 data-i18n="chatHistoryHeader">📜 سجل المحادثات</h4>
+                <div id="chat-history-list" class="history-list">
+                    <!-- History buttons will go here -->
+                </div>
+            </div>
+            <div class="spacer"></div>
+            
+            <!-- Features Section -->
+            <div class="menu-section features-box">
+
+                <form id="upload-form" class="upload-form" onsubmit="handleUpload(event)">
+                    <label for="doc-upload" class="upload-label" id="upload-doc-label" data-i18n="uploadDocLabel"><i class="fa-solid fa-file-arrow-up"></i> رفع ملف (RAG)</label>
+                    <input type="file" id="doc-upload" accept=".pdf,.txt,.docx,.pptx,.csv" onchange="document.getElementById('upload-btn').style.display='block'" style="display:none;">
+                    <span class="caption" data-i18n="uploadHint" style="font-size: 0.75rem;">PDF, TXT, DOCX, PPTX, CSV - حد أقصى 10MB</span>
+                    <button type="submit" id="upload-btn" class="action-btn" data-i18n="uploadNowBtn" style="display:none; width:100%; margin-top:5px;">رفع الآن</button>
+                </form>
+                
+
+                <button class="action-btn" onclick="downloadPDF()" data-i18n="downloadChatBtn"><i class="fa-solid fa-file-pdf"></i> تحميل المحادثة (PDF)</button>
+                <button class="action-btn" onclick="openFilesModal()" data-i18n="manageFilesBtn" style="margin-top: 5px; background: rgba(59, 130, 246, 0.2);"><i class="fa-solid fa-folder-open"></i> إدارة ملفاتي</button>
+            </div>
+            
+            <hr>
+            
+            <div class="sidebar-actions">
+                <button class="action-btn" onclick="startNewSession()" data-i18n="newChatBtn"><i class="fa-solid fa-rotate-right"></i> محادثة جديدة</button>
+                <button class="action-btn danger" onclick="logout()" data-i18n="logoutBtn"><i class="fa-solid fa-door-open"></i> خروج</button>
+            </div>
+            <div class="dev-credits">
+                Developed by <b>Eng. Yahia</b>
+            </div>
+        </aside>
+
+        <main class="chat-area">
+            <header class="chat-header glass-panel">
+                <div class="header-title">
+                    <h2 id="tutor-header-title" data-i18n="smartTutorHeader"><i class="fa-solid fa-robot"></i> المعلم الذكي</h2>
+                    <span id="session-status" class="status-badge" data-i18n="sessionStatusActive">محادثة نشطة</span>
+                </div>
+            </header>
+            
+            <div id="chat-container" class="messages-container">
+                <!-- Messages will be appended here -->
+            </div>
+
+            <div class="input-area glass-panel">
+                <form id="chat-form" onsubmit="sendMessage(event)">
+                    <input type="text" id="chat-input" data-i18n-placeholder="chatInputPlaceholder" placeholder="تحدث مع معلمك الذكي..." autocomplete="off">
+                    <button type="submit" id="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Files Management Modal -->
+    <div id="files-modal" class="overlay hidden">
+        <div class="modal-content" style="max-width: 500px; width: 90%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 data-i18n="manageFilesTitle">📂 إدارة ملفاتي</h3>
+                <button onclick="closeFilesModal()" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="files-list" style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;">
+                <!-- Files will be dynamically populated here -->
+                <div style="text-align: center; color: rgba(255,255,255,0.5);" data-i18n="loadingFiles">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+        <span id="toast-text"></span>
+        <div id="toast-progress" class="toast-progress-bar"></div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Include Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

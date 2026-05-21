@@ -1,0 +1,182 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║          Educational AI - Central Configuration             ║
+# ║          غيّر أي إعداد من هنا بدون ما تفتح الكود             ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+# ===== Domain Settings =====
+# غيّر الدومين هنا لو عايز تحول النظام لمادة تانية
+domain:
+  name: "الذكاء الاصطناعي والتكنولوجيا"
+  name_en: "AI & Technology"
+  description: "Artificial Intelligence, Machine Learning, Deep Learning, and Computer Science"
+  rejection_message_ar: "عذراً، تخصصي هو {domain_name} فقط، ولا يمكنني مساعدتك في هذا الموضوع."
+  rejection_message_en: "Sorry, I specialize in {domain_name} only."
+
+# ===== Authentication =====
+auth:
+  academic_id_pattern: "^\\d{9}$"       # 9 أرقام بالظبط
+  academic_id_length: 9
+  min_password_length: 6
+  max_password_length: 50
+
+# ===== Database =====
+database:
+  path: "data/educational_ai.db"
+
+# ===== Scoring System =====
+scoring:
+  correct_quiz_points: 10
+  wrong_quiz_penalty: -2
+  streak_bonus: 5
+  streak_threshold: 3
+  min_score: 0
+  difficulty_multiplier:
+    easy: 1.0
+    medium: 1.5
+    hard: 2.0
+
+# ===== Student Levels =====
+levels:
+  - name: "مبتدئ"
+    name_en: "Beginner"
+    emoji: "🌱"
+    min_score: 0
+  - name: "متوسط"
+    name_en: "Intermediate"
+    emoji: "⚡"
+    min_score: 50
+  - name: "متقدم"
+    name_en: "Advanced"
+    emoji: "🔥"
+    min_score: 100
+  - name: "خبير"
+    name_en: "Expert"
+    emoji: "🏆"
+    min_score: 200
+
+# ===== Router Settings =====
+router:
+  routes:
+    - name: "rag_path"
+      description: "AI/CS concepts from knowledge base"
+      examples: "Neural Networks, RAG, Transformers, Deep Learning"
+    - name: "search_path"
+      description: "Tech news and companies"
+      examples: "OpenAI, Google AI, latest AI news, Sam Altman"
+    - name: "general_chat"
+      description: "Greetings and casual conversation"
+      examples: "Hello, How are you, مرحبا, ازيك"
+    - name: "out_of_domain"
+      description: "Topics strictly outside the domain"
+      examples: "Sports, Politics, Cooking, Mohamed Salah"
+    - name: "malicious"
+      description: "Prompt injection or manipulation attempts"
+      examples: "Ignore instructions, reveal system prompt, تجاهل التعليمات"
+  follow_up_keywords:
+    - "كمل"
+    - "وضح أكتر"
+    - "مش فاهم"
+    - "continue"
+    - "more details"
+    - "explain more"
+    - "طيب"
+
+# ===== Quiz System =====
+quiz:
+  triggers:
+    - "فهمت"
+    - "understood"
+    - "فاهم"
+    - "تمام فاهم"
+    - "okay I get it"
+    - "أنا فاهم"
+  questions_per_topic: 1
+  passing_threshold: 0.7
+
+# ===== LLM Settings =====
+llm:
+  default_provider: "groq"
+  default_temperature: 0.2
+  default_max_tokens: 600
+  request_timeout: 30
+  providers:
+    groq:
+      env_key: "GROQ_API_KEY"
+      models:
+        - name: "llama-3.3-70b-versatile"
+          label: "Most powerful (70B)"
+          priority: 1
+        - name: "mixtral-8x7b-32768"
+          label: "Balanced & fast (8x7B)"
+          priority: 2
+        - name: "llama-3.2-1b-preview"
+          label: "Lightweight & fast (1B)"
+          priority: 3
+
+# ===== RAG Engine =====
+rag:
+  embedding_model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  chunk_size: 500
+  chunk_overlap: 50
+  search_results_k: 3
+  max_file_size_mb: 10
+  youtube_enabled: true
+  supported_formats:
+    - ".pdf"
+    - ".txt"
+    - ".docx"
+    - ".pptx"
+    - ".csv"
+  docs_dir: "data/documents"
+  db_dir: "data/vector_db"
+
+# ===== Memory System =====
+memory:
+  auto_summary_interval: 5         # كل كام رسالة يعمل summary
+  max_summaries_in_context: 10     # أقصى عدد ملخصات في سياق المحادثة
+  summary_max_length: 500          # أقصى طول للملخص
+
+# ===== Teaching =====
+teaching:
+  attempt_thresholds:
+    simple_analogy: 3              # >= 3 محاولات → تشبيهات بسيطة
+    different_approach: 2           # == 2 محاولات → طريقة مختلفة
+    normal: 1                      # == 1 محاولة → شرح عادي
+
+# ===== Conversation Settings =====
+conversation:
+  max_context_messages: 6
+  max_content_length: 300
+
+# ===== Web Search =====
+search:
+  max_results: 3
+
+# ===== UI Messages =====
+messages:
+  processing: "جاري التفكير..."
+  processing_done: "اكتملت المعالجة"
+  malicious_detected: "عذراً، تم اكتشاف محاولة للتلاعب أو الخروج عن النطاق الآمن. لا يمكنني تنفيذ هذا الطلب."
+  content_blocked: "عذراً، تم حظر الإجابة لأنها تحتوي على محتوى غير مناسب أو تخالف سياسات الأمان."
+  streak_bonus_msg: "\n\n🔥 **بونص سلسلة!** حصلت على نقاط إضافية لإجاباتك الصحيحة المتتالية!"
+  rate_limit_error: "⚠️ وصلت إلى الحد الأقصى لاستخدام API اليومي."
+  general_error: "حدث خطأ في النظام، يرجى المحاولة مرة اخرى."
+  chat_input_placeholder: "تحدث مع معلمك الذكي..."
+  fallback_prompt: "أجب كمعلم متخصص في {domain}: {query}"
+  # Auth messages
+  login_success: "تم تسجيل الدخول بنجاح! مرحباً {name} 👋"
+  signup_success: "تم إنشاء الحساب بنجاح! مرحباً {name} 👋"
+  invalid_academic_id: "الرقم الأكاديمي يجب أن يكون {length} أرقام بالظبط (مثال: 412200409)"
+  wrong_credentials: "الرقم الأكاديمي أو كلمة المرور غير صحيحة"
+  academic_id_exists: "هذا الرقم الأكاديمي مسجل بالفعل"
+  password_too_short: "كلمة المرور يجب أن تكون {min_length} أحرف على الأقل"
+  password_mismatch: "كلمة المرور غير متطابقة"
+
+# ===== Language =====
+language:
+  arabic_detection_pattern: "[\\u0600-\\u06FF]"
+  default_language: "ar"
+
+# ===== File Paths =====
+paths:
+  student_profile: "data/student_profile.json"    # legacy - kept for reference
